@@ -1,0 +1,65 @@
+{
+  "yasa": "0.7.0",
+  "mne": "1.13.2",
+  "files": 69,
+  "contiguous_runs": 112,
+  "skipped_short_epochs": 9,
+  "epochs": 89075,
+  "stages": [
+    "W",
+    "N1",
+    "N2",
+    "N3",
+    "R"
+  ],
+  "counts_python_by_node": [
+    [
+      31460,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      4507,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      30369,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      10801,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      11938
+    ]
+  ],
+  "mismatches": 0,
+  "differing_features": {
+    "eeg_nzc": 121,
+    "eeg_nzc_c7min_norm": 1634,
+    "eeg_nzc_p2min_norm": 3790,
+    "eeg_higuchi": 23,
+    "eeg_petrosian_p2min_norm": 2,
+    "eeg_skew_p2min_norm": 1,
+    "eeg_kurt_p2min_norm": 2
+  },
+  "prob_abs_max": 0.013920212519770325,
+  "prob_abs_p99": 1.1102230246251565e-16,
+  "epochs_with_delta_gt_1e_6": 130
+}

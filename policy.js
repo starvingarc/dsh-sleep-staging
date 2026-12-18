@@ -1,0 +1,6 @@
+// Context, tools and the decision to call them remain with dsh.
+// Shared with the headless comparison; neither prompt contains benchmark labels.
+export const firstTurn =
+  "用户交代实际睡眠脑电分析且未限定其他工具时，第一步单独调用 sleep_import。它自动检查导联和缺失并分期：用户没有指定算法时省略 engine，让插件按数据选择。普通记录默认用深度模型，保留 YASA 原判作对照。内置合成记录默认用 YASA，与模拟标签比对。用户明确要求深度模型时传 engine=deep。不必先探测文件、搜索或写脚本。用户已在消息中说明记录设备时，可一并传 device：NeuraDock 头带用 neuradock，其他设备 other；没说就不传，禁止猜测，device 只影响 YASA 原判。只有用户明确要求 YASA 或复现教程结果时才传 engine=yasa；此时单导记录返回 need_device，按提示只问用户这一次并等待回答，不问增益、采样率等难以回答的问题，用户回答后用 sleep_stage 带上 device 和 engine=yasa 分期，若提示没有记录，用同样参数重新 sleep_import。尊重用户明确指定的方法。只做质控、频谱、纺锤波、慢波时 task 分别用 quality、spectrum、spindles、slow_waves。分期、按期比较或复核用 task=stage。默认 route=auto，选择可靠的单条中央 EEG 与可用辅助信号。仅单导用 eeg，明确要求多导融合用 fusion，adaptive 在同步脑电齐全时自动改做多导融合；这两种都以 YASA 为基础。只有用户明确确认来自 HMC 1.1 并要求同中心校准才使用 hmc。其他来源禁止使用 HMC 校准。"
+export const guidance =
+  "先核对有效时长、导联、采样率和缺失。按用户目标只调用必要的分析。分期时优先选可靠的中央 EEG，使用同步可用的眼电和颏肌电，不把低频包络当成肌电。禁止猜测增益、补造缺失、把恒值当清醒。保留所有完整 30 秒段的原编号。分期后检查输出覆盖、使用的模型、缺失段和各期时长。结果有 gain_note 时，用一句话告诉用户 YASA 原判按设备档案放大了信号。报告时长用自动方案（summary.automatic），说明它来自哪个模型。明确要求自动输出时使用用户指定的方案，直接导出自动预测。优先复核用 sleep_queue 的 uncertainty 模式，不建议替代标签，不能代用户改判。单做质控或信号分析不要求分期。按期比较用 sleep_spectrum 或 sleep_events 的 stage，已有设备标注可指定 basis=device。缺失不算零，区分事件数和密度、功率和事件。只引用工具结果，不推断诊断。"

@@ -1,0 +1,12 @@
+{
+  "signal": {
+    "file": "signal.csv",
+    "format": "csv",
+    "sha256": "4c720bbb3313ebfccbca6f72f94fbd317ebd3a400f13d8a22ad6b7c202cd7e2f"
+  },
+  "synthetic": {
+    "file": "synthetic.npz",
+    "format": "npz",
+    "sha256": "17693f54d33b7790c17d35057fda63882012546632bef5df06235d3062cc6e47"
+  }
+}

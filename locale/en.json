@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Sleep staging",
+    "description": "Attach an EDF, CSV or NPZ in a standard chat for EEG quality checks, staging, spectral power, spindles or slow waves. Chinese workbench UI."
+  }
+}

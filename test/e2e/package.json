@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.3.0-rc.4",
+    "playwright-core": "1.66.0"
+  }
+}

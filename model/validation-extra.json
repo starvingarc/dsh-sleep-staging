@@ -1,0 +1,106 @@
+{
+  "yasa": "0.7.0",
+  "input": "matched 100 Hz float32; no stage references",
+  "hmc_1_1": {
+    "eeg": {
+      "epochs": 22160,
+      "skipped": 0,
+      "unavailable": 0,
+      "mismatches": 0,
+      "max_abs": 0.013441922197671818,
+      "files": 24,
+      "compliant": 22160,
+      "compliant_mismatches": 0,
+      "compliant_max_abs": 0.013441922197671818
+    },
+    "eeg-eog": {
+      "epochs": 22160,
+      "skipped": 0,
+      "unavailable": 0,
+      "mismatches": 0,
+      "max_abs": 0.017959426628718023,
+      "files": 24,
+      "compliant": 22160,
+      "compliant_mismatches": 0,
+      "compliant_max_abs": 0.017959426628718023
+    },
+    "eeg-emg": {
+      "epochs": 22160,
+      "skipped": 0,
+      "unavailable": 0,
+      "mismatches": 0,
+      "max_abs": 0.012867792506790154,
+      "files": 24,
+      "compliant": 22160,
+      "compliant_mismatches": 0,
+      "compliant_max_abs": 0.012867792506790154
+    },
+    "eeg-eog-emg": {
+      "epochs": 22160,
+      "skipped": 0,
+      "unavailable": 0,
+      "mismatches": 0,
+      "max_abs": 0.007883796973487178,
+      "files": 24,
+      "compliant": 22160,
+      "compliant_mismatches": 0,
+      "compliant_max_abs": 0.007883796973487178
+    }
+  },
+  "sleep_telemetry": {
+    "eeg-eog": {
+      "epochs": 21491,
+      "skipped": 1438,
+      "unavailable": 2,
+      "mismatches": 14,
+      "max_abs": 0.23007511080226517,
+      "files": 22,
+      "compliant": 0,
+      "compliant_mismatches": 0,
+      "compliant_max_abs": 0.0
+    },
+    "eeg-emg": {
+      "epochs": 21491,
+      "skipped": 1438,
+      "unavailable": 2,
+      "mismatches": 16,
+      "max_abs": 0.1828116296967635,
+      "files": 22,
+      "compliant": 0,
+      "compliant_mismatches": 0,
+      "compliant_max_abs": 0.0
+    },
+    "eeg-eog-emg": {
+      "epochs": 21491,
+      "skipped": 1438,
+      "unavailable": 2,
+      "mismatches": 17,
+      "max_abs": 0.12698541692373677,
+      "files": 22,
+      "compliant": 0,
+      "compliant_mismatches": 0,
+      "compliant_max_abs": 0.0
+    }
+  },
+  "gate": "zero different or unavailable top labels, maximum absolute score difference <= 0.05",
+  "hmc_pass": true,
+  "sleep_telemetry_pass": false,
+  "events": {
+    "runs": 7,
+    "spindles": {
+      "js": 3196,
+      "python": 3196,
+      "exact": 3196
+    },
+    "slow_waves": {
+      "js": 3321,
+      "python": 3321,
+      "exact": 3321
+    }
+  },
+  "proposals": {
+    "subjects": 4,
+    "epochs": 4523,
+    "matched_candidates": 314
+  }
+}

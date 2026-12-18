@@ -1,0 +1,12 @@
+# Maintainer tools only. Python 3.12. The dsh runtime uses none of these.
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.1
+scikit-learn==1.9.1
+joblib==1.6.0
+mne==1.13.2
+yasa==0.7.0
+lightgbm==4.7.0
+antropy==0.2.3
+numba==0.68.1
+llvmlite==0.50.0

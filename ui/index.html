@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>睡眠分期 · DeepSeek Harness</title>
+    <link rel="stylesheet" href="./sleep/app.css" />
+  </head>
+  <body>
+        <header class="top">
+      <div class="headtitle">
+        <button id="back" class="plain square" aria-label="返回主会话"><i data-icon="chev-left"></i></button>
+        <span id="record-name"></span>
+      </div>
+      <div class="actions">
+        <button id="new" class="plain square" aria-label="新建分析" hidden><i data-icon="new"></i></button>
+        <button id="help" class="plain square" aria-label="使用说明"><i data-icon="help"></i></button>
+        <button id="open-export" class="plain square" aria-label="导出" hidden><i data-icon="download"></i></button>
+        <button id="chat-toggle" class="plain square" aria-label="收起对话" aria-expanded="true" hidden><i data-icon="panel"></i></button>
+      </div>
+    </header>
+    <main id="intro" hidden>
+      <div class="paper">
+        <h1><i data-icon="signal"></i>睡眠脑电</h1>
+        <form id="create" class="composer">
+          <input id="file" type="file" accept=".edf,.npz,.csv" hidden />
+          <input id="local-only" type="checkbox" hidden />
+          <div id="attachment" hidden>
+            
+              <div class="file-row">
+                <i data-icon="file"></i>
+                <div><strong id="filename"></strong><small id="filesize"></small></div>
+                <button id="remove" type="button" class="plain square" aria-label="移除文件">
+                  <i data-icon="close"></i>
+                </button>
+              </div>
+              <div id="channel-field" hidden>
+                <label for="channel">EEG 导联</label
+                ><select id="channel"></select>
+              </div>
+              <div id="rate-field" hidden>
+                <label for="rate">采样率</label
+                ><input id="rate" type="number" placeholder="必填" min="64" max="1024" /> Hz
+              </div>
+              
+            <div id="eog-field" hidden><label for="eog">眼电</label><select id="eog"></select></div>
+            <div id="emg-field" hidden><label for="emg">颏肌电</label><select id="emg"></select></div>
+            <div id="profile-field" hidden><label for="profile">分期</label><select id="profile" aria-label="自动分期方案">
+              <option value="">YASA</option>
+              <option value="fusion">多导融合</option>
+              <option value="hmc">HMC 1.1 校准 · 仅限同源记录</option>
+            </select></div>
+            <div id="gain-field" hidden><input type="hidden" id="gain" value="1" /></div>
+          </div>
+          <textarea id="task" maxlength="3000" rows="2" aria-label="分析任务"
+            placeholder="描述分析任务，或拖入脑电文件"></textarea>
+          <div class="submit-line">
+            <button type="button" id="drop" class="plain square" aria-label="上传脑电文件">
+              <i data-icon="plus"></i>
+            </button>
+            <button type="button" id="format" class="plain compact" aria-label="文件要求">
+              <span>EDF · CSV · NPZ</span><i data-icon="info"></i>
+            </button>
+            <button type="button" id="suggest" class="plain square" aria-label="填入示例任务">
+              <i data-icon="suggest"></i>
+            </button>
+            <button type="button" class="quiet" id="compute-now" data-tip="仅在 dsh 主机计算，不调用模型">仅算分期</button><span class="local-select"><i data-icon="down"></i><select id="local-task" aria-label="选择仅在主机运行的分析"></select></span>
+            <button class="start-chat" id="start" type="submit" data-tip="将问题和分析摘要发给 dsh 模型">
+              <span>交给 dsh</span><i data-icon="up"></i>
+            </button>
+          </div>
+          <div class="drop-hint" aria-hidden="true"><i data-icon="upload"></i>松开以上传</div>
+        </form>
+        <div class="form-warning" id="issue" role="alert" hidden></div>
+        <button type="button" class="privacy" id="data-policy" aria-label="数据与模型">
+          <i data-icon="shield"></i><span id="privacy-text">原文件留在主机。对话发送问题与分析摘要。</span>
+        </button>
+        <section class="examples" aria-labelledby="sample-title">
+          <h2 id="sample-title">合成示例</h2>
+          <div class="example">
+            <button data-sample="synthetic">
+              <canvas id="preview-synthetic" aria-hidden="true"></canvas>
+              <span>对照复核</span><small>60 分钟 · NPZ</small>
+            </button>
+            <a href="./sleep/synthetic.npz" download aria-label="下载对照复核示例"><i data-icon="download"></i></a>
+          </div>
+          <div class="example">
+            <button data-sample="signal">
+              <canvas id="preview-signal" aria-hidden="true"></canvas>
+              <span>信号质控</span><small>15 分钟 · CSV</small>
+            </button>
+            <a href="./sleep/signal.csv" download aria-label="下载信号质控示例"><i data-icon="download"></i></a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+
+    <main id="workspace" hidden>
+      <div id="board">
+        <div id="waiting">
+          <div class="row">
+            <h1 id="waiting-title">正在读取记录</h1>
+            <i id="spinner"></i>
+          </div>
+          <p id="waiting-data"></p>
+          <ol id="progress" aria-live="polite"></ol>
+          <button id="compute" class="outline" hidden>直接计算分期</button>
+        </div>
+        <div id="analysis" hidden>
+          <section class="night">
+            <div class="line heading">
+              <h2 id="overview">整段分期</h2>
+              <div class="controls">
+                <button class="link" id="full" hidden>回到全程</button>
+                <button class="quiet compact" id="range">
+                  <i data-icon="zoom"></i><span id="span-label"></span>
+                </button>
+                <select id="lane" aria-label="时间图显示">
+                  <option value="yasa">YASA</option>
+                  <option value="both">双轨对照</option>
+                  <option value="other">对照</option>
+                  <option value="final">复核后</option>
+                </select>
+              </div>
+            </div>
+            <div class="stats" id="overview-stats"></div>
+            <div id="overview-canvas">
+              <canvas
+                id="timeline"
+                role="img"
+                tabindex="0"
+                aria-label="分期图，点击定位，拖选放大，方向键切换片段"
+              ></canvas>
+              <div id="tip" class="tip" hidden></div>
+            </div>
+            <div class="legend" id="duration"></div>
+          </section>
+          <section class="inspection">
+            <div class="queue">
+              <button class="plain compact" id="filter">
+                <i data-icon="filter"></i><span id="filter-label">复核清单</span><i data-icon="down"></i>
+              </button>
+              <div id="picks"></div>
+              <div id="pick-count"></div>
+            </div>
+            <div class="line focus">
+              <div class="controls">
+                <button class="plain square" id="prev" aria-label="上一段">
+                  <i data-icon="chev-left"></i>
+                </button>
+                <label class="epoch"
+                  >#<input id="epoch" aria-label="段号" inputmode="numeric" maxlength="4"
+                /></label>
+                <button class="plain square" id="next" aria-label="下一段">
+                  <i data-icon="chev-right"></i>
+                </button>
+                <span id="focus-time"></span>
+              </div>
+              <div class="segments" aria-label="片段内时间范围">
+                <button data-zoom="0" aria-pressed="true">30 秒</button>
+                <button data-zoom="1">0–10</button>
+                <button data-zoom="2">10–20</button>
+                <button data-zoom="3">20–30</button>
+              </div>
+            </div>
+            <div class="evidence">
+              <div id="trace-head" class="line"><span id="lead"></span><span id="source"></span></div>
+              <div id="traces">
+                <canvas id="wave" aria-label="选中片段的单导波形"></canvas>
+                <div class="line caption">
+                  <span>时频谱</span><span>低 <i class="scale"></i> 高　段内相对功率</span>
+                </div>
+                <canvas id="heat" aria-label="选中片段的时频谱"></canvas>
+                <div id="cross" hidden></div>
+                <div id="readout" class="tip" hidden></div>
+              </div>
+              <div class="line tabs">
+                <div class="controls">
+                  <button class="plain" id="prob-tab" aria-pressed="true">分期分数</button
+                  ><button id="band-tab" class="plain" aria-pressed="false">频带功率</button
+                  ><button class="plain" id="context-tab" aria-pressed="false">邻段对照</button>
+                </div>
+                <span id="vs"></span>
+              </div>
+              <div id="bars"></div>
+            </div>
+            <div class="line decision">
+              <div>
+                <strong id="verdict">人工复核</strong>
+                <button id="undo" class="link" hidden>撤销</button>
+              </div>
+              <div class="controls">
+                <button id="keep" class="outline">保留</button
+                ><button id="change" class="outline">改判</button
+                ><button id="defer" class="outline">暂缓</button
+                ><button id="next-pick" class="quiet">下一项<i data-icon="chev-right"></i></button>
+              </div>
+            </div>
+          </section>
+          <div class="foot"><span id="basis"></span><span>单导估计 · 仅供教学研究</span></div>
+        </div>
+      </div>
+      <aside id="chat" aria-hidden="true"></aside>
+
+    </main>
+    <div id="boot" role="status">正在连接 dsh…</div>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div class="line">
+        <h2 id="modal-title"></h2>
+        <button class="plain square" id="dismiss" aria-label="关闭"><i data-icon="close"></i></button>
+      </div>
+      <div id="modal-body"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="./sleep/signals.js"></script>
+    <script src="./sleep/charts.js"></script>
+    <script src="./sleep/report.js"></script>
+    <script src="./sleep/app.js"></script>
+  </body>
+</html>

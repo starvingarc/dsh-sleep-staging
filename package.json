@@ -1,0 +1,81 @@
+{
+  "name": "dsh-sleep-staging",
+  "version": "0.4.3",
+  "description": "DeepSeek Harness plugin for sleep EEG: signal quality, automatic staging, spectra, event candidates and human review in the chat. 睡眠脑电分析插件。",
+  "license": "MIT",
+  "author": "starvingarc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/starvingarc/dsh-sleep-staging.git"
+  },
+  "homepage": "https://github.com/starvingarc/dsh-sleep-staging#readme",
+  "bugs": {
+    "url": "https://github.com/starvingarc/dsh-sleep-staging/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "sleep-staging",
+    "eeg",
+    "polysomnography",
+    "yasa"
+  ],
+  "icon": "./icon.svg",
+  "type": "module",
+  "main": "./index.js",
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": ">=0.3.0-rc.3 <0.4.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./tools": "./tools.js",
+    "./icon": "./icon.svg",
+    "./tools/icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./tools/locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "runtime.js",
+    "client.js",
+    "tools.js",
+    "registry.js",
+    "policy.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "engine/*.js",
+    "ui",
+    "samples",
+    "model",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/engine.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-api-workspace-controller",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat"
+      ],
+      "platform": "web"
+    }
+  }
+}
