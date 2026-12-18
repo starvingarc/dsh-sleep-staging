@@ -12,7 +12,7 @@
 
 [![CI](https://github.com/starvingarc/dsh-sleep-staging/actions/workflows/ci.yml/badge.svg)](https://github.com/starvingarc/dsh-sleep-staging/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![DSH Web Plugin](https://img.shields.io/badge/DSH%20Web-Plugin-0f766e.svg)](#install)
+[![DeepSeek Harness plugin](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-0f766e.svg)](#install)
 [![DSH 0.3.x](https://img.shields.io/badge/DSH-%E2%89%A5%200.3.0--rc.3-2563eb.svg)](#install)
 
 </div>
@@ -38,15 +38,29 @@ Everything is computed in JavaScript on the machine that runs dsh. No Python, GP
 
 ## Install
 
-Requires dsh Web `0.3.0-rc.3` or a later 0.3.x release, Node.js `24.22.3`–`24.x` or `26.13.1`+, and a model that supports tool calls.
+Works with DeepSeek Harness `0.3.0-rc.3` and later 0.3.x releases. The desktop app and the browser version (`dsh web`) share the same interface but keep separate plugins. The model must support tool calls.
+
+**Desktop app**
+
+1. Open **Plugins → Add plugin** and paste this address:
+
+   ```text
+   https://github.com/starvingarc/dsh-sleep-staging/releases/latest/download/dsh-sleep-staging.tgz
+   ```
+
+2. Choose **Install → Enable now**.
+
+**Browser version (`dsh web`)**
+
+Follow the same steps, or run the command below and restart `dsh web`. Requires Node.js `24.22.3`–`24.x` or `26.13.1`+.
 
 ```bash
 dsh plugin --profile web add https://github.com/starvingarc/dsh-sleep-staging/releases/latest/download/dsh-sleep-staging.tgz
 ```
 
-Restart `dsh web` afterwards. To install from the Plugins page instead, unpack the ZIP from [Releases](https://github.com/starvingarc/dsh-sleep-staging/releases/latest) and enter the folder's absolute path.
+This command installs into the browser version only, so the plugin will not appear in the desktop app. Automated tests currently run on the browser version.
 
-Uninstall with `dsh plugin --profile web remove dsh-sleep-staging`. Results live in memory only, so export them first.
+To uninstall, open the plugin on the **Plugins** page, or run `dsh plugin --profile web remove dsh-sleep-staging` for the browser version. Results live in memory only, so export them first.
 
 ## Quick start
 

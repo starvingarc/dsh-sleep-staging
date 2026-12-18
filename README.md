@@ -12,7 +12,7 @@
 
 [![CI](https://github.com/starvingarc/dsh-sleep-staging/actions/workflows/ci.yml/badge.svg)](https://github.com/starvingarc/dsh-sleep-staging/actions/workflows/ci.yml)
 [![许可证 MIT](https://img.shields.io/badge/许可证-MIT-blue.svg)](LICENSE)
-[![DSH Web Plugin](https://img.shields.io/badge/DSH%20Web-Plugin-0f766e.svg)](#安装)
+[![DeepSeek Harness 插件](https://img.shields.io/badge/DeepSeek%20Harness-Plugin-0f766e.svg)](#安装)
 [![DSH 0.3.x](https://img.shields.io/badge/DSH-%E2%89%A5%200.3.0--rc.3-2563eb.svg)](#安装)
 
 </div>
@@ -48,27 +48,32 @@
 
 ## 安装
 
-需要 dsh Web `0.3.0-rc.3` 或更高的 0.3.x 版本，以及 Node.js `24.22.3`–`24.x` 或 `26.13.1` 以上。模型需支持工具调用。
+适用于 DeepSeek Harness `0.3.0-rc.3` 及更高的 0.3.x 版本。桌面 App 和命令行启动的网页版（`dsh web`）界面相同，插件分开安装。模型需支持工具调用。
+
+**桌面 App**
+
+1. 打开 **插件 → 添加插件**，粘贴下面的地址：
+
+   ```text
+   https://github.com/starvingarc/dsh-sleep-staging/releases/latest/download/dsh-sleep-staging.tgz
+   ```
+
+2. 点 **安装 → 立即启用**。
+
+**网页版（`dsh web`）**
+
+也可以按上面的步骤安装，或者运行下面的命令，然后重启 `dsh web`。需要 Node.js `24.22.3`–`24.x` 或 `26.13.1` 以上。
 
 ```bash
 dsh plugin --profile web add https://github.com/starvingarc/dsh-sleep-staging/releases/latest/download/dsh-sleep-staging.tgz
 ```
 
-安装后重启 `dsh web`。
-
-<details>
-<summary>在 dsh 插件页安装</summary>
-
-1. 从 [Releases](https://github.com/starvingarc/dsh-sleep-staging/releases/latest) 下载 ZIP，在运行 dsh 的主机上解压。
-2. 打开 **插件 → 添加插件 → 安装第三方插件**。
-3. 填入解压后 `dsh-sleep-staging` 文件夹的绝对路径，点 **安装 → 立即启用**。
-
-安装后请保留这个文件夹。
-
-</details>
+这条命令只装到网页版，桌面 App 里不会出现。自动测试目前在网页版上运行。
 
 <details>
 <summary>卸载</summary>
+
+在 **插件** 页打开本插件并卸载。网页版也可以运行：
 
 ```bash
 dsh plugin --profile web remove dsh-sleep-staging
