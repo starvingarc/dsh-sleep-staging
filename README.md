@@ -21,7 +21,9 @@
 
 > A DeepSeek Harness plugin for sleep EEG: quality checks, automatic staging, spectra, event candidates and human review, inside the chat.
 
-![左侧是睡眠分期图、30 秒波形和时频谱，右侧是对话](docs/images/staging.png)
+[![演示：附上脑电文件，检查信号质量，完成分期，打开平坦的片段，暂缓并导出](docs/images/demo.gif)](docs/demo.mp4)
+
+<p align="center"><sub>26 秒实录，使用合成信号。<a href="docs/demo.mp4">高清视频</a></sub></p>
 
 ## 功能
 

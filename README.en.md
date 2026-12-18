@@ -19,7 +19,9 @@
 
 Attach a sleep EEG file to a [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh) chat and ask your question. The plugin opens an interactive chart on the left while the conversation continues on the right. The workbench interface is in Chinese; you can ask in any language your model supports.
 
-![Hypnogram, 30-second waveform and spectrogram next to the chat](docs/images/staging.png)
+[![Demo: attach an EEG file, check signal quality, stage it, open the flat epoch, defer it and export](docs/images/demo.gif)](docs/demo.mp4)
+
+<p align="center"><sub>26-second screen recording of a synthetic signal. <a href="docs/demo.mp4">Full-quality video</a></sub></p>
 
 ## Features
 
