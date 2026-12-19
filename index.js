@@ -78,11 +78,16 @@ export function apply(ctx) {
       }
       const match = uri.match(allowed)
       if (!match || req.method !== "POST") return send(404)
-      const { origin, host } = req.headers
+      // Browsers state an Origin on every POST. The desktop app checks the page
+      // itself, then withholds Origin and Sec-Fetch-Site when it forwards the
+      // request, so only a stated foreign source is refused here. The host has
+      // already authenticated the request before it reaches this handler.
+      const { origin, host, "sec-fetch-site": site } = req.headers
       const sid = req.headers["x-sleep-session"]
       if (
         !host ||
-        ![`http://${host}`, `https://${host}`].includes(origin) ||
+        (origin !== undefined && ![`http://${host}`, `https://${host}`].includes(origin)) ||
+        (site !== undefined && site !== "same-origin") ||
         req.headers["x-sleep-client"] !== "workbench" ||
         !validSession(sid)
       )

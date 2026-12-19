@@ -242,6 +242,23 @@ async function enter() {
   assert.equal((await p.request.post(origin + "/sleep/api/tool", { data: {} })).status(), 404)
   assert.equal((await p.request.post(origin + "/sleep/api/state", { data: {} })).status(), 403)
   assert.equal((await p.request.post(origin + "/sleep/api/progress", { data: {} })).status(), 403)
+  // The desktop app forwards requests without Origin or Sec-Fetch-Site. Accept
+  // that shape from an authenticated client, and refuse any stated foreign source.
+  const forwarded = async (extra) =>
+    (
+      await p.request.post(origin + "/sleep/api/state", {
+        data: {},
+        headers: { "x-sleep-client": "workbench", "x-sleep-session": "desktop-check", ...extra },
+      })
+    ).status()
+  assert.equal(await forwarded({}), 200, "desktop app request")
+  assert.equal(await forwarded({ origin }), 200, "browser request")
+  for (const extra of [
+    { origin: "https://example.com" },
+    { origin: "null" },
+    { "sec-fetch-site": "cross-site" },
+  ])
+    assert.equal(await forwarded(extra), 403, "foreign source " + JSON.stringify(extra))
   await shot(provider ? "task" : "new")
 }
 async function responsive() {

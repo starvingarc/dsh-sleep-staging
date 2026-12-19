@@ -1,6 +1,6 @@
 {
   "name": "dsh-sleep-staging",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "DeepSeek Harness plugin for sleep EEG: signal quality, automatic staging, spectra, event candidates and human review in the chat. 睡眠脑电分析插件。",
   "license": "MIT",
   "author": "starvingarc",
