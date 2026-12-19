@@ -1053,6 +1053,7 @@ async function api(op, args = {}, type = "json", session = sid) {
   if (portable && !file && work?.instance && session === sid)
     args = { ...args, instance: work.instance }
   headers["content-type"] = file ? "application/octet-stream" : "application/json"
+  if (file) headers["x-sleep-size"] = String(args.size)
   let res
   try {
     res = await fetch("/sleep/api/" + op, {

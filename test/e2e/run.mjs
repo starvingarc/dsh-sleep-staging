@@ -242,17 +242,38 @@ async function enter() {
   assert.equal((await p.request.post(origin + "/sleep/api/tool", { data: {} })).status(), 404)
   assert.equal((await p.request.post(origin + "/sleep/api/state", { data: {} })).status(), 403)
   assert.equal((await p.request.post(origin + "/sleep/api/progress", { data: {} })).status(), 403)
-  // The desktop app forwards requests without Origin or Sec-Fetch-Site. Accept
-  // that shape from an authenticated client, and refuse any stated foreign source.
-  const forwarded = async (extra) =>
+  // The desktop app streams each request to the host without Origin,
+  // Sec-Fetch-Site or Content-Length. Accept that shape from an authenticated
+  // client, and refuse any stated foreign source.
+  const cookie = (await p.context().cookies(origin)).map((c) => c.name + "=" + c.value).join("; ")
+  const forwarded = async (extra, path = "status", data = Buffer.from("{}")) =>
     (
-      await p.request.post(origin + "/sleep/api/state", {
-        data: {},
-        headers: { "x-sleep-client": "workbench", "x-sleep-session": "desktop-check", ...extra },
+      await fetch(origin + "/sleep/api/" + path, {
+        method: "POST",
+        headers: {
+          cookie,
+          "content-type": "application/json",
+          "x-sleep-client": "workbench",
+          "x-sleep-session": "desktop-check",
+          ...extra,
+        },
+        body: new Blob([data]).stream(),
+        duplex: "half",
       })
-    ).status()
+    ).status
   assert.equal(await forwarded({}), 200, "desktop app request")
   assert.equal(await forwarded({ origin }), 200, "browser request")
+  assert.equal(await forwarded({}, "status", Buffer.alloc(20000, 32)), 400, "oversized request")
+  const sample = readFileSync(join(root, "samples/synthetic.npz"))
+  const upload = (size) =>
+    forwarded(
+      { "content-type": "application/octet-stream", "x-sleep-size": String(size) },
+      "upload/npz",
+      sample,
+    )
+  assert.equal(await upload(sample.length), 200, "desktop app upload")
+  assert.equal(await upload(sample.length - 1), 400, "wrong upload size")
+  assert.equal(await forwarded({}, "release"), 200, "release the uploaded sample")
   for (const extra of [
     { origin: "https://example.com" },
     { origin: "null" },

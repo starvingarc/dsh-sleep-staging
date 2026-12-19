@@ -37,13 +37,12 @@ const plainHeaders = {
   "Content-Security-Policy":
     "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; frame-ancestors 'self'; form-action 'none'; base-uri 'none'",
 }
-async function body(req, length) {
-  check(Number.isInteger(length) && length > 0 && length <= 16384, "请求体过大或为空。")
+async function body(req) {
   const chunks = []
   let size = 0
   for await (const chunk of req) {
     size += chunk.length
-    check(size <= length, "请求长度无效。")
+    check(size <= 16384, "请求体过大。")
     chunks.push(chunk)
   }
   let args
@@ -93,14 +92,16 @@ export function apply(ctx) {
       )
         return send(403)
       const op = match[1],
-        length = Number(req.headers["content-length"])
+        // The desktop app streams request bodies, so they may carry no length.
+        // An upload states its own size, which is checked against the bytes.
+        length = Number(req.headers["content-length"] ?? req.headers["x-sleep-size"])
       const file = /^upload\/(csv|edf|npz)$/.test(op)
       const expected = file ? "application/octet-stream" : "application/json"
       if (req.headers["content-type"]?.split(";")[0] !== expected) return send(415)
       // Use the same authenticated, same-origin POST as all other charts.
       // A missing stream cannot fail the tool or prevent the final state read.
       if (op === "progress") {
-        const { callId } = await body(req, length)
+        const { callId } = await body(req)
         if (res.destroyed) return
         const stop = runtime.watch(sid, callId, (frame) => {
           if (res.destroyed || res.writableEnded) return
@@ -120,7 +121,7 @@ export function apply(ctx) {
       }
       const value = file
         ? await runtime.upload(req, length, sid, op)
-        : await runtime.call(sid, op, await body(req, length))
+        : await runtime.call(sid, op, await body(req))
       const mime =
         op === "export/csv"
           ? "text/csv; charset=utf-8"
