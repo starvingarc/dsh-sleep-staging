@@ -68,7 +68,7 @@
 dsh plugin --profile web add https://github.com/starvingarc/dsh-sleep-staging/releases/latest/download/dsh-sleep-staging.tgz
 ```
 
-这条命令只装到网页版，桌面 App 里不会出现。自动测试目前在网页版上运行。
+这条命令只装到网页版，桌面 App 里不会出现。自动测试在网页版上运行，桌面 App 在 macOS 上手动测试过安装、分析、分期和导出。
 
 <details>
 <summary>卸载</summary>

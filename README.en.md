@@ -58,7 +58,7 @@ Follow the same steps, or run the command below and restart `dsh web`. Requires 
 dsh plugin --profile web add https://github.com/starvingarc/dsh-sleep-staging/releases/latest/download/dsh-sleep-staging.tgz
 ```
 
-This command installs into the browser version only, so the plugin will not appear in the desktop app. Automated tests currently run on the browser version.
+This command installs into the browser version only, so the plugin will not appear in the desktop app. Automated tests run on the browser version. Installation, analysis, staging and export were also tested by hand in the desktop app on macOS.
 
 To uninstall, open the plugin on the **Plugins** page, or run `dsh plugin --profile web remove dsh-sleep-staging` for the browser version. Results live in memory only, so export them first.
 
