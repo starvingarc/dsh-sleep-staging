@@ -35,6 +35,11 @@ const dedicated = [
   ["sleep_queue", { mode: "quality", count: 2 }],
   ["sleep_epoch", { epoch: 10 }],
   "已经完成导入并打开 #10。",
+  ["sleep_import", {}],
+  ["sleep_stage", {}],
+  ["sleep_queue", { mode: "quality", count: 2 }],
+  ["sleep_epoch", { epoch: 10 }],
+  "已经完成导入并打开 #10。",
 ]
 function events(item, index) {
   const action = typeof item !== "string"

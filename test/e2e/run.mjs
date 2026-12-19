@@ -695,21 +695,27 @@ async function dialog(folder) {
   await answer("已定位 #10")
   await release()
   console.log("PASS task, tool selection, plot, image, followup, session and review state")
-  await p.getByText("新会话", { exact: true }).first().click()
-  await selectOfflinePreset()
-  const input = p.locator("[contenteditable=true]:visible").last()
-  await input.fill("请导入附件，对合成记录做分期，按质量提示筛选 2 段并打开 #10。")
-  await p.locator("input[type=file]").first().setInputFiles(join(folder, "samples/synthetic.npz"))
-  const send = p.locator('[aria-label="发送消息"],button[title="发送消息"]').last()
-  await delay(1200)
-  await send.click()
-  await loaded()
-  await answer("已经完成导入并打开 #10")
-  assert.match(await chat().innerText(), /synthetic.npz/)
-  assert.match(await at("#record-name").innerText(), /合成示例/)
-  assert.equal(await at("#picks button").count(), 2)
-  assert.equal(await at("#epoch").inputValue(), "10")
-  console.log("PASS native dsh file attachment acquired from the actual user event")
+  const record = join(folder, "samples/synthetic.npz")
+  const request = "请导入附件，对合成记录做分期，按质量提示筛选 2 段并打开 #10。"
+  // The browser uploads the file. The desktop app writes its path in the message.
+  for (const uploaded of [true, false]) {
+    await p.getByText("新会话", { exact: true }).first().click()
+    await selectOfflinePreset()
+    const input = p.locator("[contenteditable=true]:visible").last()
+    await input.fill(uploaded ? request : `@"${record}" ${request}`)
+    if (uploaded) await p.locator("input[type=file]").first().setInputFiles(record)
+    const send = p.locator('[aria-label="发送消息"],button[title="发送消息"]').last()
+    await delay(1200)
+    await send.click()
+    await loaded()
+    await answer("已经完成导入并打开 #10")
+    assert.match(await chat().innerText(), /synthetic.npz/)
+    assert.match(await at("#record-name").innerText(), /合成示例/)
+    assert.equal(await at("#picks button").count(), 2)
+    assert.equal(await at("#epoch").inputValue(), "10")
+    if (uploaded) await release()
+  }
+  console.log("PASS uploaded and desktop app file attachments acquired from the actual user event")
 }
 async function coldHistory(width) {
   // Use a second tab sharing only dsh's own browser account. It has no

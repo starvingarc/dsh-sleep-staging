@@ -71,7 +71,7 @@ function upload(sid, op, args, bytes, send) {
   check(reserved + data.length <= maxSize * 1.5, "请先释放其他会话中的记录，再导入大文件。")
   const digest = hash(data)
   const native = origin === "native"
-  if (native) check("sha256:" + digest === args.hash, "dsh 附件摘要校验失败。")
+  if (native && !args.local) check("sha256:" + digest === args.hash, "dsh 附件摘要校验失败。")
   const example = Object.keys(examples).find((key) => examples[key].sha256 === digest) ?? null
   if (sample) check(example === ext, "内置示例校验失败，请重新安装插件。")
   const info = inspect(data, sample?.format ?? ext, example)

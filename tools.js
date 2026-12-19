@@ -1,4 +1,7 @@
+import { createReadStream } from "node:fs"
+import { stat } from "node:fs/promises"
 import { createRequire } from "node:module"
+import { isAbsolute, resolve } from "node:path"
 import { guidance, firstTurn } from "./policy.js"
 import { register } from "./registry.js"
 import { maxSize, InputError } from "./engine/recording.js"
@@ -24,6 +27,22 @@ export function exampleRequested(text) {
   return /示例|样例|演示数据|模拟脑电|合成(?:脑电|信号|数据|记录)|\b(?:demo|example|synthetic|sample data)\b/i.test(
     text,
   )
+}
+
+// Only a path that the user named in their own message reaches this function.
+export async function localFile(path, directory, signal) {
+  try {
+    const full = isAbsolute(path) ? path : resolve(await directory(), path)
+    const info = await stat(full)
+    if (!info.isFile()) return null
+    const read = async function* () {
+      yield* createReadStream(full, { signal })
+    }
+    return { bytes: info.size, source: read() }
+  } catch {
+    signal?.throwIfAborted()
+    return null
+  }
 }
 
 async function reply(fn, signal) {
@@ -53,8 +72,8 @@ export function install(ctx, runtime) {
   const perAgent = typeof AgentToolRegistry === "function" && typeof ctx.tools.include === "function"
   const invoke = (sid, name, args, signal) =>
     reply(() => runtime.call(sid, "tool", { name, args }), signal)
-  const attachment = (ctx, sid, refs, signal, useExample, callId, options = {}) =>
-    reply(() => {
+  const attachment = (ctx, sid, refs, signal, useExample, callId, options = {}, agent) =>
+    reply(async () => {
       if (runtime.hasRecord(sid))
         throw new InputError("此会话已绑定另一份记录。请新建会话上传新文件，原复核记录已保留。")
       const request = {
@@ -67,23 +86,32 @@ export function install(ctx, runtime) {
         engine: options.engine,
       }
       if (!refs.length && useExample) return runtime.call(sid, "demo/synthetic", request)
-      if (!refs.length)
-        return {
-          workspace: "upload",
-          pending: true,
-          next: "已请求打开睡眠分期工作台。请用户上传一份 EDF、CSV 或 NPZ 再继续。不要访问工作区路径。",
-        }
+      const upload = {
+        workspace: "upload",
+        pending: true,
+        next: "已请求打开睡眠分期工作台。请用户上传一份 EDF、CSV 或 NPZ 再继续。不要访问工作区路径。",
+      }
+      if (!refs.length) return upload
       if (refs.length !== 1) throw new InputError("请在同一条消息中附上一份 EEG 文件。")
       const ref = refs[0]
       const ext = ref.name.split(".").pop()?.toLowerCase()
-      if (!["edf", "csv", "npz"].includes(ext) || ref.bytes > maxSize)
+      const local =
+        ref.path &&
+        (await localFile(
+          ref.path,
+          () => ctx.get("workingDirectory").ensure(agent, signal),
+          signal,
+        ))
+      if (ref.path && !local) return upload
+      const bytes = local ? local.bytes : ref.bytes
+      if (!["edf", "csv", "npz"].includes(ext) || bytes > maxSize)
         throw new InputError("仅支持 256 MiB 以内的 EDF、CSV 和 NPZ。")
       return runtime.upload(
-        ctx.attachments.readFileStream(ref, signal),
-        ref.bytes,
+        local ? local.source : ctx.attachments.readFileStream(ref, signal),
+        bytes,
         sid,
         "native/" + ext,
-        { hash: ref.attachmentId, ...request },
+        { ...(local ? { local: true } : { hash: ref.attachmentId }), ...request },
         signal,
       )
     }, signal)

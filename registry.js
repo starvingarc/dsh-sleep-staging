@@ -18,6 +18,14 @@ export function requestedHmc(text) {
     )
   )
 }
+// The desktop app attaches a local file as an `@path` or `@"path"` token in the
+// message text instead of an uploaded attachment.
+export function mentions(text) {
+  const token =
+    /(?:^|\s)@(?:"([^"\n]+\.(?:edf|csv|npz))"|([^\s"]+?\.(?:edf|csv|npz))(?![\w/\\-]|\.\w))/giu
+  const paths = [...text.matchAll(token)].map((m) => m[1] ?? m[2])
+  return [...new Set(paths)].map((path) => ({ name: path.split(/[\\/]/).pop(), path }))
+}
 export function register(
   ctx,
   defineTool,
@@ -66,7 +74,10 @@ export function register(
   const userTurn = new Map()
   const asked = new Map()
   const turns = new Map()
-  const files = (content) => content.filter((b) => b.type === "file").map((b) => b.attachment)
+  const files = (content) => [
+    ...content.filter((b) => b.type === "file").map((b) => b.attachment),
+    ...content.filter((b) => b.type === "text").flatMap((b) => mentions(b.text)),
+  ]
   // Device profiles follow the user's own words in any turn, in every build.
   ctx.on("agent/inbox/claimed", ({ agent, message }) => {
     if (message.source?.kind !== "user") return
@@ -170,6 +181,7 @@ export function register(
               !!demo,
               exec.callId,
               args,
+              exec.agent,
             ),
           )
         }
